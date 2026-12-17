@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VyaparPulse AI — Business Monitoring & Growth Hub</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for interactive charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#0b1120',
+            },
+            brand: {
+              teal: '#0d9488',
+              emerald: '#10b981',
+              indigo: '#4f46e5',
+              violet: '#7c3aed',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f6f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Smooth custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Sidebar transitions */
+    #sidebar {
+      transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1), transform 0.28s ease;
+    }
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .brand-text,
+    .sidebar-collapsed .collapse-text {
+      opacity: 0;
+      width: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .sidebar-collapsed .nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    /* Subtle animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    /* Toast container */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Circular progress ring for AI points */
+    .progress-ring__circle {
+      transition: stroke-dashoffset 0.5s ease-in-out, stroke 0.3s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex bg-[#f4f6f9] text-slate-900">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+  <!-- Persistent Dark Navy Collapsible Left Sidebar -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#0f172a] text-slate-300 flex flex-col justify-between shrink-0 -translate-x-full lg:translate-x-0 shadow-xl">
+    <div>
+      <!-- Brand Header -->
+      <div class="h-16 flex items-center gap-3 px-4 border-b border-slate-800/80">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-indigo-600 flex items-center justify-center text-white font-bold shadow-lg shrink-0">
+          <i data-lucide="trending-up" class="w-5 h-5"></i>
+        </div>
+        <div class="brand-text transition-all duration-200 whitespace-nowrap overflow-hidden">
+          <div class="text-white font-bold text-base leading-tight tracking-tight">VyaparPulse <span class="text-teal-400">AI</span></div>
+          <div id="sidebar-business-category" class="text-[11px] text-slate-400 font-medium truncate">Business Growth Hub</div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-3 space-y-1.5 mt-2">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-slate-800/90 text-white shadow-sm">
+          <i data-lucide="home" class="w-5 h-5 shrink-0"></i>
+          <span class="nav-label whitespace-nowrap transition-all duration-200">Home</span>
+        </button>
+
+        <button onclick="switchTab('udhar')" data-tab="udhar" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-slate-800/60 hover:text-white text-slate-300">
+          <i data-lucide="book-open-check" class="w-5 h-5 shrink-0"></i>
+          <span class="nav-label whitespace-nowrap transition-all duration-200 flex-1 text-left">Udhar / Credit</span>
+          <span id="sidebar-udhar-badge" class="nav-label text-[10px] font-bold bg-rose-500/20 text-rose-300 px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button onclick="switchTab('weekly')" data-tab="weekly" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-slate-800/60 hover:text-white text-slate-300">
+          <i data-lucide="bar-chart-3" class="w-5 h-5 shrink-0"></i>
+          <span class="nav-label whitespace-nowrap transition-all duration-200">Weekly Analysis</span>
+        </button>
+
+        <button onclick="switchTab('pricing')" data-tab="pricing" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-slate-800/60 hover:text-white text-slate-300">
+          <i data-lucide="tags" class="w-5 h-5 shrink-0"></i>
+          <span class="nav-label whitespace-nowrap transition-all duration-200">Pricing & Products</span>
+        </button>
+
+        <button onclick="switchTab('ai')" data-tab="ai" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-slate-800/60 hover:text-white text-slate-300">
+          <i data-lucide="sparkles" class="w-5 h-5 shrink-0 text-violet-400"></i>
+          <span class="nav-label whitespace-nowrap transition-all duration-200 flex-1 text-left">AI Suggestions</span>
+          <span id="sidebar-ai-badge" class="nav-label text-[10px] font-bold bg-violet-500/25 text-violet-300 px-2 py-0.5 rounded-full">100</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar Controls -->
+    <div class="p-3 border-t border-slate-800/80 space-y-1">
+      <button onclick="openBusinessModal('rename')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/60 hover:text-white transition-all">
+        <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
+        <span class="nav-label whitespace-nowrap">Business Settings</span>
+      </button>
+      <button onclick="toggleSidebarCollapse()" class="hidden lg:flex nav-item w-full items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/60 hover:text-white transition-all">
+        <i id="collapse-icon" data-lucide="panel-left-close" class="w-5 h-5 shrink-0"></i>
+        <span class="collapse-text whitespace-nowrap">Collapse</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 lg:px-6 flex items-center justify-between gap-4">
+      <!-- Left: Mobile Menu & Search -->
+      <div class="flex items-center gap-3 flex-1 max-w-xl">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="relative w-full">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="global-search" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Search products, customers, or invoices..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-teal-500 rounded-xl outline-none transition-all" />
+        </div>
+      </div>
+
+      <!-- Right: AI Credit Badge, Bell, Circular Business/Account Menu -->
+      <div class="flex items-center gap-2.5 sm:gap-4 shrink-0">
+        <!-- AI Credit Counter Badge -->
+        <button onclick="switchTab('ai')" title="Open AI Growth Suggestions" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-50 hover:bg-violet-100 border border-violet-200/80 text-violet-700 text-xs sm:text-sm font-semibold transition-all shadow-xs">
+          <i data-lucide="sparkles" class="w-4 h-4 text-violet-600"></i>
+          <span id="header-ai-points">100/100</span>
+          <span class="hidden sm:inline font-medium text-violet-600">AI Points</span>
+        </button>
+
+        <!-- Notifications Bell -->
+        <div class="relative">
+          <button onclick="toggleDropdown('notif-dropdown')" class="relative p-2 rounded-full text-slate-600 hover:bg-slate-100 transition-all">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span id="notif-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+          </button>
+          <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 z-50 animate-fade">
+            <div class="flex items-center justify-between px-2 pb-2 border-b border-slate-100">
+              <span class="font-semibold text-sm text-slate-800">Business Alerts</span>
+              <span id="notif-count-label" class="text-xs text-teal-600 font-medium">Live</span>
+            </div>
+            <div id="notif-list" class="divide-y divide-slate-100 max-h-64 overflow-y-auto mt-1">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Circular Business / Owner Account Switcher -->
+        <div class="relative">
+          <button onclick="toggleDropdown('account-dropdown')" class="flex items-center gap-2.5 pl-1 pr-2.5 py-1 rounded-full hover:bg-slate-100 transition-all border border-slate-200/80 bg-white">
+            <div id="owner-avatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-teal-500 to-emerald-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">
+              BP
+            </div>
+            <div class="hidden md:block text-left leading-tight max-w-[150px]">
+              <div id="owner-store-name" class="text-xs font-semibold text-slate-800 truncate">My Business</div>
+              <div id="owner-store-category" class="text-[10px] text-slate-500 truncate">General Store</div>
+            </div>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+
+          <!-- Business Switcher & Management Dropdown -->
+          <div id="account-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50 animate-fade">
+            <div class="px-3 py-2 border-b border-slate-100 flex items-center justify-between">
+              <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Your Businesses</p>
+              <button onclick="openBusinessModal('rename'); toggleDropdown('account-dropdown')" class="text-[11px] font-semibold text-slate-600 hover:text-teal-700">Edit Current</button>
+            </div>
+            <div id="store-list-container" class="py-1 space-y-1 max-h-60 overflow-y-auto">
+              <!-- Populated by JS -->
+            </div>
+            <div class="pt-1 mt-1 border-t border-slate-100">
+              <button onclick="openBusinessModal('create'); toggleDropdown('account-dropdown')" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-teal-700 hover:bg-teal-50 rounded-xl transition-all">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                Add / Switch Business
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dynamic Tab Views Container -->
+    <main class="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto">
+
+      <!-- ===================================== -->
+      <!-- TAB 1: HOME (REVENUE & OVERVIEW)      -->
+      <!-- ===================================== -->
+      <section id="tab-home" class="tab-view space-y-4 animate-fade">
+        <!-- Top Light-Tinted Summary Banner -->
+        <button onclick="switchTab('weekly')" class="w-full text-left bg-[#e6f4f1] hover:bg-[#d8efe9] border border-teal-200/70 rounded-xl px-5 py-3 flex items-center justify-between transition-all shadow-xs">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-600 animate-pulse"></span>
+            <span class="text-sm font-bold text-slate-900">Today's Revenue: <span id="home-today-revenue">₹0</span></span>
+            <span id="home-revenue-trend" class="text-xs font-semibold text-teal-700 bg-white/80 px-2.5 py-0.5 rounded-full border border-teal-200/60">+0% vs yesterday</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-teal-700 shrink-0"></i>
+        </button>
+
+        <!-- Main Card: Today's Hourly Revenue -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-slate-900">Today's Hourly Revenue</h2>
+            <span class="text-xs text-slate-500 font-medium bg-slate-100 px-3 py-1 rounded-lg">8 AM – 9 PM</span>
+          </div>
+          <div class="h-60 lg:h-64 w-full">
+            <canvas id="hourlyRevenueChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Middle Row: 4 KPI Cards + Dismissible AI Tip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div onclick="switchTab('udhar')" class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm hover:shadow-md hover:border-teal-200 transition-all cursor-pointer">
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              <i data-lucide="clock" class="w-4 h-4 text-amber-500"></i> Pending Udhar
+            </div>
+            <div id="home-kpi-udhar" class="text-2xl font-extrabold text-slate-900 mt-2">₹0</div>
+          </div>
+
+          <div onclick="switchTab('weekly')" class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm hover:shadow-md hover:border-teal-200 transition-all cursor-pointer">
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              <i data-lucide="trending-up" class="w-4 h-4 text-teal-600"></i> Weekly Net Profit
+            </div>
+            <div id="home-kpi-profit" class="text-2xl font-extrabold text-slate-900 mt-2">₹0</div>
+          </div>
+
+          <div onclick="switchTab('pricing')" class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm hover:shadow-md hover:border-teal-200 transition-all cursor-pointer">
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              <i data-lucide="shopping-bag" class="w-4 h-4 text-blue-500"></i> Items Sold
+            </div>
+            <div id="home-kpi-items" class="text-2xl font-extrabold text-slate-900 mt-2">0</div>
+          </div>
+
+          <div id="home-ai-tip-card" class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl border border-blue-200/80 p-4 shadow-sm relative flex flex-col justify-between">
+            <button onclick="event.stopPropagation(); document.getElementById('home-ai-tip-card').classList.add('hidden')" title="Dismiss tip" class="absolute top-2.5 right-2.5 p-1 rounded-lg text-slate-400 hover:bg-white/70 hover:text-slate-600">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+            <div class="flex items-center gap-1.5 text-xs font-bold text-indigo-700">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Tip:
+            </div>
+            <p id="home-ai-tip" class="text-xs font-medium text-slate-700 leading-snug mt-1.5 pr-4">Add products and track daily sales to unlock tailored growth tips.</p>
+          </div>
+        </div>
+
+        <!-- Bottom Card: Recent Sales + Quick Sale Entry -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-900">Recent Sales</h2>
+            <form onsubmit="handleQuickSale(event)" class="flex items-center gap-2">
+              <input id="quick-sale-customer" type="text" required placeholder="Customer / Mode" class="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-teal-500 w-32 sm:w-40" />
+              <input id="quick-sale-amount" type="number" min="1" required placeholder="₹ Amount" class="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-teal-500 w-24" />
+              <button type="submit" class="px-3 py-1 bg-[#0d9488] hover:bg-teal-700 text-white text-xs font-semibold rounded-lg transition-all">+ Sale</button>
+            </form>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <tbody id="home-recent-sales" class="divide-y divide-slate-100">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 2: UDHAR / CREDIT LEDGER          -->
+      <!-- ===================================== -->
+      <section id="tab-udhar" class="tab-view hidden space-y-4 animate-fade">
+        <!-- Top Row: 3 KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Total Outstanding Udhar</span>
+            <div id="udhar-kpi-total" class="text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1">₹0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Collected Today</span>
+            <div id="udhar-kpi-collected" class="text-2xl lg:text-3xl font-extrabold text-teal-600 mt-1">₹0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex items-center justify-between">
+            <div>
+              <span class="text-xs font-semibold text-slate-500">Pending Reminders</span>
+              <div id="udhar-kpi-reminders" class="text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1">0</div>
+            </div>
+            <button onclick="openAddUdharModal()" class="px-3.5 py-2 bg-[#0d9488] hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Udhar
+            </button>
+          </div>
+        </div>
+
+        <!-- Two-Column Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Left (wider): Search, Filter, Segmented Status Tabs & Customer List -->
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-slate-100 space-y-3">
+              <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input id="udhar-search" type="text" oninput="renderUdharList()" placeholder="Search customer name or phone..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-teal-500" />
+                </div>
+                <button onclick="sortUdharByAmount()" class="px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl flex items-center gap-1.5">
+                  <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Sort Balance
+                </button>
+              </div>
+              <div class="flex items-center gap-4 border-b border-slate-100 -mb-4">
+                <button onclick="setUdharFilter('Overdue')" data-ufilter="Overdue" class="udhar-pill pb-2.5 text-xs font-semibold border-b-2 border-teal-600 text-teal-700 transition-all">Overdue</button>
+                <button onclick="setUdharFilter('Due Soon')" data-ufilter="Due Soon" class="udhar-pill pb-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition-all">Due Soon</button>
+                <button onclick="setUdharFilter('Settled')" data-ufilter="Settled" class="udhar-pill pb-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition-all">Settled</button>
+                <button onclick="setUdharFilter('All')" data-ufilter="All" class="udhar-pill pb-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition-all">All</button>
+              </div>
+            </div>
+            <div id="udhar-customer-list" class="divide-y divide-slate-100 max-h-[500px] overflow-y-auto">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Right (narrower, stacked): Selected Debt History + Quick Payment Entry -->
+          <div class="lg:col-span-4 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+              <div id="udhar-detail-pane">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Quick Payment Entry -->
+            <form onsubmit="handleQuickPayment(event)" class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+              <h4 class="text-sm font-bold text-slate-900">Quick Payment Entry</h4>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Amount (₹)</label>
+                <input id="payment-amount" type="number" min="1" required placeholder="4000" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-teal-500 focus:bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Note</label>
+                <input id="payment-note" type="text" placeholder="Cash / UPI reference" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-teal-500 focus:bg-white" />
+              </div>
+              <button type="submit" class="w-full py-2.5 bg-[#0d9488] hover:bg-teal-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-all">
+                Add
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 3: WEEKLY ANALYSIS (BUY VS SELL)  -->
+      <!-- ===================================== -->
+      <section id="tab-weekly" class="tab-view hidden space-y-4 animate-fade">
+        <!-- Top Row: 3 KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Weekly Sales</span>
+            <div id="weekly-kpi-sales" class="text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1">₹0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Weekly Purchases</span>
+            <div id="weekly-kpi-purchases" class="text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1">₹0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Net Margin</span>
+            <div id="weekly-kpi-margin" class="text-2xl lg:text-3xl font-extrabold text-teal-600 mt-1">0.0%</div>
+          </div>
+        </div>
+
+        <!-- Middle Row: Grouped Bar Chart (Teal Buy vs Amber Sell) + Top Performing Products -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-bold text-slate-900">Weekly Comparative Buy vs Sell</h3>
+              <div class="flex items-center gap-3 text-xs font-medium text-slate-600">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#0d9488]"></span> Buy</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#f59e0b]"></span> Sell</span>
+              </div>
+            </div>
+            <div class="h-64 w-full">
+              <canvas id="weeklyBuySellChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Top Performing Products</h3>
+            <div id="weekly-top-products" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Product Flow Table + Category Highlights -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Product Flow (Buy & Sell Stock)</h3>
+              <button onclick="openStockMovementModal()" class="px-3 py-1 bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-semibold rounded-lg transition-all">+ Log Buy / Sell</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 font-semibold">
+                  <tr>
+                    <th class="px-4 py-3">Item Name</th>
+                    <th class="px-4 py-3">Category</th>
+                    <th class="px-4 py-3">Qty Bought</th>
+                    <th class="px-4 py-3">Purchase Value</th>
+                    <th class="px-4 py-3">Qty Sold</th>
+                    <th class="px-4 py-3">Sales Revenue</th>
+                    <th class="px-4 py-3 text-right">Profit Margin %</th>
+                  </tr>
+                </thead>
+                <tbody id="weekly-product-flow" class="divide-y divide-slate-100">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Category Highlights</h3>
+            <div id="weekly-summary-products" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 4: PRICING & PRODUCTS             -->
+      <!-- ===================================== -->
+      <section id="tab-pricing" class="tab-view hidden space-y-4 animate-fade">
+        <!-- Top Action Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <button onclick="openProductDrawer(null)" class="px-4 py-2.5 bg-[#0d9488] hover:bg-teal-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-all flex items-center gap-1.5 w-fit">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add New Product
+          </button>
+          <div class="relative w-full sm:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="pricing-search" type="text" oninput="renderPricingTable()" placeholder="Search SKU or item..." class="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl outline-none focus:border-teal-500 shadow-xs" />
+          </div>
+        </div>
+
+        <!-- Product Table + Right-Side Add/Edit Panel -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          <div id="pricing-table-wrapper" class="xl:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden transition-all">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 font-semibold">
+                  <tr>
+                    <th class="px-4 py-3">Item Name</th>
+                    <th class="px-4 py-3">Category</th>
+                    <th class="px-4 py-3">Barcode</th>
+                    <th class="px-4 py-3">Cost Price</th>
+                    <th class="px-4 py-3">Selling Price</th>
+                    <th class="px-4 py-3">Profit Margin %</th>
+                    <th class="px-4 py-3">Stock Level</th>
+                    <th class="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="pricing-table-body" class="divide-y divide-slate-100">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right-Side Add / Edit Product Details Panel -->
+          <div id="product-drawer" class="xl:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 id="drawer-title" class="text-sm font-bold text-slate-900">Add / Edit Product Details</h3>
+              <button onclick="closeProductDrawer()" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="saveProduct(event)" class="space-y-3">
+              <input type="hidden" id="prod-id" />
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Item Name</label>
+                <input id="prod-name" type="text" required placeholder="Enter product name" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-teal-500 focus:bg-white" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Cost Price (₹)</label>
+                  <input id="prod-cp" type="number" min="0" step="any" required oninput="updateLiveMargin()" placeholder="100" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-teal-500 focus:bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Selling Price (₹)</label>
+                  <input id="prod-sp" type="number" min="0" step="any" required oninput="updateLiveMargin()" placeholder="130" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-teal-500 focus:bg-white" />
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-[#e6f4f1] border border-teal-200/60 flex items-center justify-between">
+                <span class="text-xs font-semibold text-teal-900">Profit Margin %</span>
+                <span id="prod-live-margin" class="text-sm font-extrabold text-teal-700">0.0%</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+                  <select id="prod-category" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-teal-500 bg-white">
+                    <option>Grocery & Kirana</option>
+                    <option>Electronics & Mobile</option>
+                    <option>Clothing & Apparel</option>
+                    <option>Pharmacy & Medical</option>
+                    <option>Hardware & Building</option>
+                    <option>Cafe & Food</option>
+                    <option>General Store</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Stock Level</label>
+                  <input id="prod-stock" type="number" min="0" required placeholder="20" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-teal-500 focus:bg-white" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Barcode / SKU</label>
+                <input id="prod-sku" type="text" placeholder="Auto-generated if left blank" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-teal-500 focus:bg-white" />
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button type="button" onclick="openProductDrawer(null)" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all">New / Clear</button>
+                <button type="submit" class="flex-1 py-2 bg-[#0d9488] hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-all">Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 5: AI SUGGESTIONS (100-PT SYSTEM)  -->
+      <!-- ===================================== -->
+      <section id="tab-ai" class="tab-view hidden space-y-4 animate-fade max-w-4xl mx-auto">
+        <!-- Top Banner Card with Circular Progress Ring & Dismiss -->
+        <div id="ai-points-banner" class="bg-gradient-to-r from-[#e6f4f1] via-white to-violet-50 rounded-2xl border border-teal-200/70 shadow-sm p-4 flex items-center justify-between gap-4 relative">
+          <button onclick="document.getElementById('ai-points-banner').classList.add('hidden')" class="absolute top-3 right-3 p-1 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <div class="flex items-center gap-4">
+            <div class="relative w-14 h-14 shrink-0">
+              <svg class="w-14 h-14" viewBox="0 0 64 64">
+                <circle class="text-slate-200" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" />
+                <circle id="ai-ring-circle" class="progress-ring__circle text-[#0d9488]" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" stroke-dasharray="163.36" stroke-dashoffset="0" />
+              </svg>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span id="ai-ring-text" class="text-xs font-extrabold text-slate-900">100</span>
+              </div>
+            </div>
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900"><span id="ai-points-remaining">100</span> / 100 AI Points Remaining</h2>
+              <p class="text-xs text-slate-600 mt-0.5">Each question deducts 1 point. Use your points wisely for actionable business growth advice tailored to your business.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zero Points Alert Banner -->
+        <div id="ai-zero-alert" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 flex items-center gap-3 text-sm font-medium">
+          <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 shrink-0"></i>
+          <span>You have used all 100 AI Points for this business. Queries are now disabled.</span>
+        </div>
+
+        <!-- Centered Interactive Chat Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm flex flex-col h-[520px]">
+          <!-- Starter Prompt Chips -->
+          <div class="p-4 border-b border-slate-100 flex flex-wrap gap-2 justify-center bg-slate-50/50 rounded-t-2xl">
+            <button onclick="askAI('How to reduce pending Udhar faster?')" class="ai-chip text-xs font-medium px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-teal-400 hover:bg-teal-50/40 text-slate-700 shadow-xs transition-all">
+              How to reduce pending Udhar faster?
+            </button>
+            <button onclick="askAI('Which product should I restock this week?')" class="ai-chip text-xs font-medium px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-teal-400 hover:bg-teal-50/40 text-slate-700 shadow-xs transition-all">
+              Which product should I restock this week?
+            </button>
+            <button onclick="askAI('Suggest pricing strategy for higher margin')" class="ai-chip text-xs font-medium px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-teal-400 hover:bg-teal-50/40 text-slate-700 shadow-xs transition-all">
+              Suggest pricing strategy for higher margin
+            </button>
+          </div>
+
+          <!-- Scrollable Chat Thread -->
+          <div id="ai-chat-history" class="flex-1 overflow-y-auto p-5 space-y-4">
+            <!-- Populated per business by JS -->
+          </div>
+
+          <!-- Bottom Input Bar -->
+          <form onsubmit="handleAIChatSubmit(event)" class="p-3.5 border-t border-slate-100 flex items-center gap-2 bg-slate-50/50 rounded-b-2xl">
+            <input id="ai-input" type="text" placeholder="Ask about your business growth (-1 pt)..." class="flex-1 px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl outline-none focus:border-teal-500" />
+            <button id="ai-send-btn" type="submit" class="p-2.5 bg-[#0d9488] hover:bg-teal-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl shadow-sm transition-all">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Business Setup / Add / Edit Business Modal -->
+  <div id="business-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 id="biz-modal-title" class="text-lg font-bold text-slate-900">Set Up Your Business</h3>
+          <p id="biz-modal-subtitle" class="text-xs text-slate-500 mt-0.5">Enter your business name and choose a category to begin.</p>
+        </div>
+        <button id="biz-modal-close" onclick="closeBusinessModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="saveBusinessSetup(event)" class="space-y-4">
+        <input type="hidden" id="biz-mode" value="create" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Business Name</label>
+          <input id="biz-name-input" type="text" required placeholder="e.g., Shree Ganesh Store" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-teal-500 focus:bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Business Category</label>
+          <select id="biz-category-select" onchange="toggleCustomCategoryInput()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-teal-500 bg-white">
+            <option value="Grocery & Kirana">Grocery & Kirana</option>
+            <option value="Electronics & Mobile">Electronics & Mobile</option>
+            <option value="Clothing & Apparel">Clothing & Apparel</option>
+            <option value="Pharmacy & Medical">Pharmacy & Medical</option>
+            <option value="Hardware & Building">Hardware & Building</option>
+            <option value="Cafe & Food">Cafe & Food</option>
+            <option value="General Store">General Store</option>
+            <option value="Custom">Custom</option>
+          </select>
+        </div>
+        <div id="biz-custom-category-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Custom Category</label>
+          <input id="biz-custom-category-input" type="text" placeholder="Enter your business category" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-teal-500 focus:bg-white" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" id="biz-delete-btn" onclick="deleteCurrentBusiness()" class="hidden px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-xl transition-all">Remove Business</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="biz-cancel-btn" onclick="closeBusinessModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all">Cancel</button>
+            <button type="submit" id="biz-submit-btn" class="px-5 py-2.5 bg-[#0d9488] hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-all">Save Business</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add New Udhar Modal -->
+  <div id="udhar-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6 animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Add New Udhar Entry</h3>
+        <button onclick="closeAddUdharModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="saveNewUdhar(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Customer Name</label>
+          <input id="new-udhar-name" type="text" required placeholder="Customer full name" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:border-teal-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+          <input id="new-udhar-phone" type="text" required placeholder="+91 98765 43210" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:border-teal-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹)</label>
+            <input id="new-udhar-amount" type="number" min="1" required placeholder="2500" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:border-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+            <select id="new-udhar-status" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:border-teal-500 bg-white">
+              <option>Due Soon</option>
+              <option>Overdue</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeAddUdharModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-xl shadow-sm">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Log Buy / Sell Stock Movement Modal -->
+  <div id="stock-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6 animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Log Buy / Sell Movement</h3>
+        <button onclick="closeStockMovementModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="saveStockMovement(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Product</label>
+          <select id="stock-move-product" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:border-teal-500 bg-white"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Movement Type</label>
+            <select id="stock-move-type" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:border-teal-500 bg-white">
+              <option value="sell">Sell (Outward)</option>
+              <option value="buy">Buy (Inward)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Quantity</label>
+            <input id="stock-move-qty" type="number" min="1" required placeholder="5" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:border-teal-500" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeStockMovementModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 bg-[#0d9488] hover:bg-teal-700 text-white text-sm font-semibold rounded-xl shadow-sm">Record Movement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <script>
+    // =====================================================
+    // PERSISTENT MULTI-BUSINESS LOCAL STORAGE STATE
+    // =====================================================
+    const STORAGE_KEY = 'vyaparpulse_ai_businesses_v1';
+    const AVATAR_GRADIENTS = [
+      'from-teal-500 to-emerald-600',
+      'from-indigo-500 to-violet-600',
+      'from-amber-500 to-orange-600',
+      'from-cyan-500 to-blue-600'
+    ];
+
+    let appState = {
+      activeBusinessId: null,
+      businesses: {}
+    };
+
+    let currentTab = 'home';
+    let udharFilter = 'Overdue';
+    let selectedUdharId = null;
+    let udharSortDesc = false;
+    let hourlyChart = null;
+    let weeklyChart = null;
+
+    const formatINR = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+
+    function getInitials(name) {
+      const parts = String(name || 'BP').trim().split(/\s+/);
+      return parts.slice(0, 2).map(p => p[0]).join('').toUpperCase() || 'BP';
+    }
+
+    function createEmptyBusiness(id, name, category, gradientIndex = 0) {
+      return {
+        id,
+        name,
+        category,
+        initials: getInitials(name),
+        avatarBg: AVATAR_GRADIENTS[gradientIndex % AVATAR_GRADIENTS.length],
+        aiPoints: 100,
+        todayRevenue: 0,
+        trend: 'No prior day data',
+        weeklyProfit: 0,
+        itemsSold: 0,
+        collectedToday: 0,
+        weeklySales: 0,
+        weeklyPurchases: 0,
+        hourlyLabels: ['8 AM', '10 AM', '12 PM', '2 PM', '4 PM', '6 PM', '8 PM', '9 PM'],
+        hourlyData: [0, 0, 0, 0, 0, 0, 0, 0],
+        weeklySell: [0, 0, 0, 0, 0, 0, 0],
+        weeklyBuy: [0, 0, 0, 0, 0, 0, 0],
+        recentSales: [],
+        udhar: [],
+        products: [],
+        chatHistory: [
+          {
+            role: 'ai',
+            html: `<strong>Welcome to ${escapeHtml(name)} (${escapeHtml(category)})!</strong><ul class="list-disc pl-4 mt-1.5 space-y-1 text-xs text-slate-700"><li>You have <strong>100 AI Points</strong> for this business (<strong>-1 point</strong> per question).</li><li>Ask about reducing pending Udhar, restocking items, or improving profit margins.</li></ul>`
+          }
+        ]
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        showToast('Could not save data to browser storage.', 'error');
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.businesses) {
+            appState = {
+              activeBusinessId: parsed.activeBusinessId || null,
+              businesses: parsed.businesses
+            };
+          }
+        }
+      } catch (err) {
+        appState = { activeBusinessId: null, businesses: {} };
+      }
+    }
+
+    function getActiveBusiness() {
+      if (!appState.activeBusinessId || !appState.businesses[appState.activeBusinessId]) {
+        const keys = Object.keys(appState.businesses);
+        appState.activeBusinessId = keys.length > 0 ? keys[0] : null;
+      }
+      return appState.activeBusinessId ? appState.businesses[appState.activeBusinessId] : null;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-teal-600 text-white';
+      el.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold animate-fade flex items-center gap-2`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // =====================================================
+    // BUSINESS SETUP / SWITCH / RENAME / REMOVE MODAL
+    // =====================================================
+    function toggleCustomCategoryInput() {
+      const sel = document.getElementById('biz-category-select');
+      const wrap = document.getElementById('biz-custom-category-wrap');
+      const input = document.getElementById('biz-custom-category-input');
+      if (sel.value === 'Custom') {
+        wrap.classList.remove('hidden');
+        input.required = true;
+      } else {
+        wrap.classList.add('hidden');
+        input.required = false;
+        input.value = '';
+      }
+    }
+
+    function openBusinessModal(mode = 'create', forceRequired = false) {
+      const biz = getActiveBusiness();
+      const hasAnyBiz = Object.keys(appState.businesses).length > 0;
+      const modal = document.getElementById('business-modal');
+      const modeInput = document.getElementById('biz-mode');
+      const nameInput = document.getElementById('biz-name-input');
+      const catSelect = document.getElementById('biz-category-select');
+      const customInput = document.getElementById('biz-custom-category-input');
+      const closeBtn = document.getElementById('biz-modal-close');
+      const cancelBtn = document.getElementById('biz-cancel-btn');
+      const deleteBtn = document.getElementById('biz-delete-btn');
+      const titleEl = document.getElementById('biz-modal-title');
+      const subEl = document.getElementById('biz-modal-subtitle');
+
+      modeInput.value = mode;
+
+      if (mode === 'rename' && biz) {
+        titleEl.textContent = 'Edit Business Details';
+        subEl.textContent = 'Update your business name or category.';
+        nameInput.value = biz.name;
+        const standardCats = ['Grocery & Kirana', 'Electronics & Mobile', 'Clothing & Apparel', 'Pharmacy & Medical', 'Hardware & Building', 'Cafe & Food', 'General Store'];
+        if (standardCats.includes(biz.category)) {
+          catSelect.value = biz.category;
+          customInput.value = '';
+        } else {
+          catSelect.value = 'Custom';
+          customInput.value = biz.category;
+        }
+        deleteBtn.classList.remove('hidden');
+      } else {
+        titleEl.textContent = hasAnyBiz ? 'Add Another Business' : 'Set Up Your Business';
+        subEl.textContent = 'Enter your business name and choose a category to get started.';
+        nameInput.value = '';
+        catSelect.value = 'Grocery & Kirana';
+        customInput.value = '';
+        deleteBtn.classList.add('hidden');
+      }
+
+      toggleCustomCategoryInput();
+
+      const canDismiss = hasAnyBiz && !forceRequired;
+      closeBtn.classList.toggle('hidden', !canDismiss);
+      cancelBtn.classList.toggle('hidden', !canDismiss);
+
+      modal.classList.remove('hidden');
+      setTimeout(() => nameInput.focus(), 50);
+      lucide.createIcons();
+    }
+
+    function closeBusinessModal() {
+      if (Object.keys(appState.businesses).length === 0) return;
+      document.getElementById('business-modal').classList.add('hidden');
+    }
+
+    function saveBusinessSetup(e) {
+      e.preventDefault();
+      const mode = document.getElementById('biz-mode').value;
+      const name = document.getElementById('biz-name-input').value.trim();
+      const selectedCat = document.getElementById('biz-category-select').value;
+      const customCat = document.getElementById('biz-custom-category-input').value.trim();
+      const category = selectedCat === 'Custom' ? (customCat || 'Custom') : selectedCat;
+
+      if (!name) return;
+
+      if (mode === 'rename') {
+        const biz = getActiveBusiness();
+        if (biz) {
+          biz.name = name;
+          biz.category = category;
+          biz.initials = getInitials(name);
+          saveState();
+          document.getElementById('business-modal').classList.add('hidden');
+          renderAll();
+          showToast(`Updated ${name}`);
+        }
+        return;
+      }
+
+      const id = 'biz_' + Date.now();
+      const gradIdx = Object.keys(appState.businesses).length;
+      const newBiz = createEmptyBusiness(id, name, category, gradIdx);
+      appState.businesses[id] = newBiz;
+      appState.activeBusinessId = id;
+      selectedUdharId = null;
+      saveState();
+
+      document.getElementById('business-modal').classList.add('hidden');
+      renderAll();
+      showToast(`Business "${name}" ready!`);
+    }
+
+    function deleteCurrentBusiness() {
+      const biz = getActiveBusiness();
+      if (!biz) return;
+      const removedName = biz.name;
+      delete appState.businesses[biz.id];
+      const remainingIds = Object.keys(appState.businesses);
+      appState.activeBusinessId = remainingIds[0] || null;
+      selectedUdharId = null;
+      saveState();
+
+      if (remainingIds.length === 0) {
+        renderAll();
+        openBusinessModal('create', true);
+      } else {
+        document.getElementById('business-modal').classList.add('hidden');
+        renderAll();
+        showToast(`Removed "${removedName}"`, 'info');
+      }
+    }
+
+    // =====================================================
+    // SIDEBAR & HEADER CONTROLS
+    // =====================================================
+    function toggleSidebarCollapse() {
+      const sidebar = document.getElementById('sidebar');
+      const icon = document.getElementById('collapse-icon');
+      sidebar.classList.toggle('sidebar-collapsed');
+      if (sidebar.classList.contains('sidebar-collapsed')) {
+        sidebar.classList.remove('w-64');
+        sidebar.classList.add('w-20');
+        icon.setAttribute('data-lucide', 'panel-left-open');
+      } else {
+        sidebar.classList.remove('w-20');
+        sidebar.classList.add('w-64');
+        icon.setAttribute('data-lucide', 'panel-left-close');
+      }
+      lucide.createIcons();
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function toggleDropdown(id) {
+      ['notif-dropdown', 'account-dropdown'].forEach(d => {
+        if (d !== id) document.getElementById(d).classList.add('hidden');
+      });
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('header')) {
+        document.getElementById('notif-dropdown').classList.add('hidden');
+        document.getElementById('account-dropdown').classList.add('hidden');
+      }
+    });
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          btn.classList.add('bg-slate-800/90', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-300');
+        } else {
+          btn.classList.remove('bg-slate-800/90', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-300');
+        }
+      });
+
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+
+      if (tab === 'home') renderHourlyChart();
+      if (tab === 'weekly') renderWeeklyChart();
+      lucide.createIcons();
+    }
+
+    function handleGlobalSearch(query) {
+      if (!query.trim()) return;
+      if (currentTab === 'udhar') {
+        document.getElementById('udhar-search').value = query;
+        renderUdharList();
+      } else if (currentTab === 'pricing') {
+        document.getElementById('pricing-search').value = query;
+        renderPricingTable();
+      }
+    }
+
+    // =====================================================
+    // BUSINESS SWITCHER & ALERTS
+    // =====================================================
+    function renderStoreSwitcher() {
+      const biz = getActiveBusiness();
+      const allBiz = Object.values(appState.businesses);
+
+      if (!biz) {
+        document.getElementById('sidebar-business-category').textContent = 'Business Growth Hub';
+        document.getElementById('owner-avatar').textContent = 'BP';
+        document.getElementById('owner-store-name').textContent = 'Set Up Business';
+        document.getElementById('owner-store-category').textContent = 'Name & Category';
+        document.getElementById('store-list-container').innerHTML = '';
+        return;
+      }
+
+      document.getElementById('sidebar-business-category').textContent = biz.category;
+      document.getElementById('owner-avatar').textContent = biz.initials;
+      document.getElementById('owner-avatar').className = `w-8 h-8 rounded-full bg-gradient-to-br ${biz.avatarBg} text-white font-bold text-xs flex items-center justify-center shadow-sm`;
+      document.getElementById('owner-store-name').textContent = biz.name;
+      document.getElementById('owner-store-category').textContent = biz.category;
+
+      const list = document.getElementById('store-list-container');
+      list.innerHTML = allBiz.map(s => `
+        <button onclick="switchStore('${s.id}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 transition-all ${s.id === biz.id ? 'bg-teal-50/70 border border-teal-200/70' : ''}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br ${s.avatarBg} text-white font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(s.initials)}</div>
+            <div class="text-left min-w-0">
+              <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(s.name)}</div>
+              <div class="text-[10px] text-slate-500 truncate">${escapeHtml(s.category)}</div>
+            </div>
+          </div>
+          ${s.id === biz.id ? '<i data-lucide="check" class="w-4 h-4 text-teal-600 shrink-0"></i>' : ''}
+        </button>
+      `).join('');
+
+      // Update alerts dropdown dynamically
+      const overdueCount = biz.udhar.filter(u => u.status === 'Overdue' && u.amount > 0).length;
+      const lowStockItems = biz.products.filter(p => p.stock <= 10);
+      const alerts = [];
+      if (overdueCount > 0) {
+        alerts.push({ tab: 'udhar', title: 'Overdue Udhar Alert', desc: `${overdueCount} customer(s) have overdue balances.` });
+      }
+      if (lowStockItems.length > 0) {
+        alerts.push({ tab: 'pricing', title: 'Low Stock Alert', desc: `${lowStockItems[0].name} has ${lowStockItems[0].stock} units left.` });
+      }
+      alerts.push({ tab: 'ai', title: 'AI Growth Advisor', desc: `${biz.aiPoints}/100 AI points available for ${biz.name}.` });
+
+      document.getElementById('notif-count-label').textContent = `${alerts.length} Active`;
+      document.getElementById('notif-list').innerHTML = alerts.map(a => `
+        <div class="p-2.5 hover:bg-slate-50 rounded-xl cursor-pointer" onclick="switchTab('${a.tab}'); toggleDropdown('notif-dropdown')">
+          <p class="text-xs font-semibold text-slate-800">${a.title}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${a.desc}</p>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function switchStore(id) {
+      if (!appState.businesses[id]) return;
+      appState.activeBusinessId = id;
+      selectedUdharId = appState.businesses[id].udhar[0]?.id || null;
+      saveState();
+      document.getElementById('account-dropdown').classList.add('hidden');
+      renderAll();
+      showToast(`Switched to ${appState.businesses[id].name}`, 'info');
+    }
+
+    // =====================================================
+    // TAB 1: HOME
+    // =====================================================
+    function renderHome() {
+      const biz = getActiveBusiness();
+      if (!biz) return;
+
+      const totalUdhar = biz.udhar.reduce((acc, c) => acc + Number(c.amount || 0), 0);
+      document.getElementById('home-today-revenue').textContent = formatINR(biz.todayRevenue);
+      document.getElementById('home-revenue-trend').textContent = biz.trend;
+      document.getElementById('home-kpi-udhar').textContent = formatINR(totalUdhar);
+      document.getElementById('home-kpi-profit').textContent = formatINR(biz.weeklyProfit);
+      document.getElementById('home-kpi-items').textContent = biz.itemsSold;
+      document.getElementById('home-ai-tip').textContent = `${biz.category} tip: Track daily cash & UPI sales and follow up on pending Udhar regularly to boost working capital.`;
+
+      const salesBody = document.getElementById('home-recent-sales');
+      if (!biz.recentSales || biz.recentSales.length === 0) {
+        salesBody.innerHTML = `<tr><td colspan="3" class="px-5 py-6 text-center text-xs text-slate-400">No sales recorded yet today for ${escapeHtml(biz.name)}. Use "+ Sale" above to log a sale.</td></tr>`;
+      } else {
+        salesBody.innerHTML = biz.recentSales.map(s => `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="px-5 py-3 text-xs text-slate-400 whitespace-nowrap">${escapeHtml(s.time)}</td>
+            <td class="px-5 py-3 font-medium text-slate-700">${escapeHtml(s.customer)} <span class="text-slate-400 font-normal">• ${escapeHtml(s.items)}</span></td>
+            <td class="px-5 py-3 text-right font-bold text-slate-900 whitespace-nowrap">${formatINR(s.amount)}</td>
+          </tr>
+        `).join('');
+      }
+
+      renderHourlyChart();
+    }
+
+    function handleQuickSale(e) {
+      e.preventDefault();
+      const biz = getActiveBusiness();
+      if (!biz) return;
+      const customer = document.getElementById('quick-sale-customer').value.trim();
+      const amount = parseFloat(document.getElementById('quick-sale-amount').value);
+      if (!customer || isNaN(amount) || amount <= 0) return;
+
+      const now = new Date();
+      const timeLabel = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      biz.todayRevenue += amount;
+      biz.weeklySales += amount;
+      biz.weeklyProfit += Math.round(amount * 0.25);
+      biz.itemsSold += 1;
+
+      const hourIdx = Math.min(biz.hourlyData.length - 1, Math.max(0, Math.floor((now.getHours() - 8) / 2)));
+      biz.hourlyData[hourIdx] = (biz.hourlyData[hourIdx] || 0) + amount;
+      const dayIdx = (now.getDay() + 6) % 7;
+      biz.weeklySell[dayIdx] = (biz.weeklySell[dayIdx] || 0) + amount;
+
+      biz.recentSales.unshift({
+        customer,
+        items: '1 entry',
+        time: timeLabel,
+        amount
+      });
+      if (biz.recentSales.length > 10) biz.recentSales.pop();
+
+      document.getElementById('quick-sale-customer').value = '';
+      document.getElementById('quick-sale-amount').value = '';
+      saveState();
+      renderAll();
+      showToast(`Recorded sale of ${formatINR(amount)}`);
+    }
+
+    function renderHourlyChart() {
+      const biz = getActiveBusiness();
+      const ctx = document.getElementById('hourlyRevenueChart');
+      if (!ctx || !biz) return;
+      if (hourlyChart) hourlyChart.destroy();
+      hourlyChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: biz.hourlyLabels,
+          datasets: [{
+            label: 'Hourly Revenue (₹)',
+            data: biz.hourlyData,
+            borderColor: '#0d9488',
+            backgroundColor: 'rgba(13, 148, 136, 0.12)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#ffffff',
+            pointBorderColor: '#0d9488',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: { label: (c) => ` Revenue: ${formatINR(c.raw)}` }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f1f5f9' },
+              ticks: { callback: (v) => '₹' + (v >= 1000 ? (v / 1000) + 'k' : v), color: '#64748b' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: '#64748b' }
+            }
+          }
+        }
+      });
+    }
+
+    // =====================================================
+    // TAB 2: UDHAR / CREDIT
+    // =====================================================
+    function setUdharFilter(filter) {
+      udharFilter = filter;
+      document.querySelectorAll('.udhar-pill').forEach(p => {
+        if (p.dataset.ufilter === filter) {
+          p.className = 'udhar-pill pb-2.5 text-xs font-semibold border-b-2 border-teal-600 text-teal-700 transition-all';
+        } else {
+          p.className = 'udhar-pill pb-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition-all';
+        }
+      });
+      renderUdharList();
+    }
+
+    function sortUdharByAmount() {
+      udharSortDesc = !udharSortDesc;
+      renderUdharList();
+      showToast(udharSortDesc ? 'Sorted highest Udhar first' : 'Sorted default order', 'info');
+    }
+
+    function renderUdharList() {
+      const biz = getActiveBusiness();
+      if (!biz) return;
+
+      const q = (document.getElementById('udhar-search')?.value || '').toLowerCase();
+      const total = biz.udhar.reduce((acc, c) => acc + Number(c.amount || 0), 0);
+      const reminders = biz.udhar.filter(c => Number(c.amount || 0) > 0).length;
+
+      document.getElementById('udhar-kpi-total').textContent = formatINR(total);
+      document.getElementById('udhar-kpi-collected').textContent = formatINR(biz.collectedToday);
+      document.getElementById('udhar-kpi-reminders').textContent = reminders;
+      document.getElementById('sidebar-udhar-badge').textContent = reminders;
+
+      let filtered = biz.udhar.filter(c => {
+        const matchFilter = udharFilter === 'All' || c.status === udharFilter;
+        const matchSearch = c.name.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q);
+        return matchFilter && matchSearch;
+      });
+
+      if (udharSortDesc) {
+        filtered = [...filtered].sort((a, b) => b.amount - a.amount);
+      }
+
+      if (!selectedUdharId && biz.udhar.length > 0) {
+        selectedUdharId = biz.udhar[0].id;
+      }
+
+      const listEl = document.getElementById('udhar-customer-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No customers in "${escapeHtml(udharFilter)}". Click "Add Udhar" to create a credit entry.</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(c => {
+          const initials = getInitials(c.name);
+          return `
+            <div onclick="selectUdhar(${c.id})" class="p-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 transition-all ${c.id === selectedUdharId ? 'bg-[#e6f4f1]/50 border-l-4 border-[#0d9488]' : ''}">
+              <div class="flex items-center gap-3 min-w-[160px]">
+                <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>
+                <div>
+                  <div class="font-semibold text-sm text-slate-900">${escapeHtml(c.name)}</div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(c.phone)}</div>
+                </div>
+              </div>
+              <div class="text-left sm:text-right">
+                <div class="font-bold text-sm ${c.amount > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatINR(c.amount)}</div>
+                <div class="text-[10px] text-slate-400">${escapeHtml(c.days)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="event.stopPropagation(); showToast('Reminder prepared for ${escapeHtml(c.name)} (${escapeHtml(c.phone)})')" class="px-2.5 py-1.5 text-[11px] font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-all whitespace-nowrap">Send WhatsApp Reminder</button>
+                <button onclick="event.stopPropagation(); selectUdhar(${c.id}); document.getElementById('payment-amount').focus()" class="px-2.5 py-1.5 text-[11px] font-semibold text-white bg-[#0d9488] hover:bg-teal-700 rounded-lg transition-all whitespace-nowrap">Record Payment</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      renderUdharDetail();
+    }
+
+    function selectUdhar(id) {
+      selectedUdharId = id;
+      renderUdharList();
+    }
+
+    function renderUdharDetail() {
+      const biz = getActiveBusiness();
+      const pane = document.getElementById('udhar-detail-pane');
+      if (!biz || biz.udhar.length === 0) {
+        pane.innerHTML = `<div class="text-xs text-slate-400">No debt history yet. Add an Udhar customer to track balances.</div>`;
+        return;
+      }
+      const cust = biz.udhar.find(c => c.id === selectedUdharId) || biz.udhar[0];
+      selectedUdharId = cust.id;
+      pane.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h4 class="text-sm font-bold text-slate-900">Selected Debt History</h4>
+            <span class="text-xs font-semibold text-slate-500">${escapeHtml(cust.name)}</span>
+          </div>
+          <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+            ${cust.history.map(h => `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div>
+                  <div class="text-xs font-semibold text-slate-800">${escapeHtml(h.note)}</div>
+                  <div class="text-[10px] text-slate-400">${escapeHtml(h.date)}</div>
+                </div>
+                <div class="text-xs font-bold ${h.type === 'paid' ? 'text-teal-600' : 'text-rose-600'}">
+                  ${h.type === 'paid' ? '-' : '+'}${formatINR(h.amount)}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleQuickPayment(e) {
+      e.preventDefault();
+      const biz = getActiveBusiness();
+      if (!biz) return;
+      const amt = parseFloat(document.getElementById('payment-amount').value);
+      const note = document.getElementById('payment-note').value.trim() || 'Payment Received';
+      const cust = biz.udhar.find(c => c.id === selectedUdharId);
+      if (!cust || isNaN(amt) || amt <= 0) {
+        showToast('Select a customer first or enter a valid amount.', 'error');
+        return;
+      }
+
+      const settled = Math.min(cust.amount, amt);
+      cust.amount = Math.max(0, cust.amount - amt);
+      const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      cust.history.unshift({ date: todayStr, note, amount: amt, type: 'paid' });
+      if (cust.amount === 0) {
+        cust.status = 'Settled';
+        cust.days = 'Settled';
+      }
+      biz.collectedToday += settled || amt;
+      document.getElementById('payment-amount').value = '';
+      document.getElementById('payment-note').value = '';
+      saveState();
+      renderAll();
+      showToast(`Recorded ${formatINR(amt)} from ${cust.name}`);
+    }
+
+    function openAddUdharModal() { document.getElementById('udhar-modal').classList.remove('hidden'); }
+    function closeAddUdharModal() { document.getElementById('udhar-modal').classList.add('hidden'); }
+
+    function saveNewUdhar(e) {
+      e.preventDefault();
+      const biz = getActiveBusiness();
+      if (!biz) return;
+      const name = document.getElementById('new-udhar-name').value.trim();
+      const phone = document.getElementById('new-udhar-phone').value.trim();
+      const amount = parseFloat(document.getElementById('new-udhar-amount').value);
+      const status = document.getElementById('new-udhar-status').value;
+      if (!name || !phone || isNaN(amount) || amount <= 0) return;
+
+      const newId = Date.now();
+      const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      biz.udhar.unshift({
+        id: newId,
+        name,
+        phone,
+        amount,
+        status,
+        days: status === 'Overdue' ? 'Overdue' : 'Due Soon',
+        history: [{ date: todayStr, note: 'Udhar Balance Added', amount, type: 'credit' }]
+      });
+      selectedUdharId = newId;
+      udharFilter = 'All';
+      setUdharFilter('All');
+      closeAddUdharModal();
+      e.target.reset();
+      saveState();
+      renderAll();
+      showToast(`Added ${formatINR(amount)} Udhar for ${name}`);
+    }
+
+    // =====================================================
+    // TAB 3: WEEKLY ANALYSIS
+    // =====================================================
+    function renderWeekly() {
+      const biz = getActiveBusiness();
+      if (!biz) return;
+
+      const marginPct = biz.weeklySales > 0
+        ? (((biz.weeklySales - biz.weeklyPurchases) / biz.weeklySales) * 100).toFixed(1)
+        : '0.0';
+      document.getElementById('weekly-kpi-sales').textContent = formatINR(biz.weeklySales);
+      document.getElementById('weekly-kpi-purchases').textContent = formatINR(biz.weeklyPurchases);
+      document.getElementById('weekly-kpi-margin').textContent = `${marginPct}%`;
+
+      const sorted = [...biz.products].sort((a, b) => {
+        const ma = a.sp > 0 ? (a.sp - a.cp) / a.sp : 0;
+        const mb = b.sp > 0 ? (b.sp - b.cp) / b.sp : 0;
+        return mb - ma;
+      });
+
+      const topHtml = sorted.length === 0
+        ? `<div class="text-xs text-slate-400 py-4">Add products in Pricing & Products to see top performers.</div>`
+        : sorted.slice(0, 4).map(p => {
+            const m = p.sp > 0 ? (((p.sp - p.cp) / p.sp) * 100).toFixed(1) : '0.0';
+            return `
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="package" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(p.name)}</div>
+                    <div class="text-[10px] text-slate-500">${p.sold || 0} sold • ${p.bought || 0} bought</div>
+                  </div>
+                </div>
+                <span class="text-xs font-extrabold text-teal-700 shrink-0">${m}%</span>
+              </div>
+            `;
+          }).join('');
+
+      document.getElementById('weekly-top-products').innerHTML = topHtml;
+      document.getElementById('weekly-summary-products').innerHTML = topHtml;
+
+      const flowBody = document.getElementById('weekly-product-flow');
+      if (biz.products.length === 0) {
+        flowBody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-xs text-slate-400">No products added yet. Add products to track buy vs. sell stock flow.</td></tr>`;
+      } else {
+        flowBody.innerHTML = biz.products.map(p => {
+          const bought = Number(p.bought || 0);
+          const sold = Number(p.sold || 0);
+          const m = p.sp > 0 ? (((p.sp - p.cp) / p.sp) * 100).toFixed(1) : '0.0';
+          return `
+            <tr class="hover:bg-slate-50 transition-colors">
+              <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(p.name)}</td>
+              <td class="px-4 py-3 text-slate-500">${escapeHtml(p.category)}</td>
+              <td class="px-4 py-3 text-teal-700 font-medium">${bought}</td>
+              <td class="px-4 py-3 text-slate-600">${formatINR(p.cp * bought)}</td>
+              <td class="px-4 py-3 text-amber-600 font-medium">${sold}</td>
+              <td class="px-4 py-3 font-bold text-slate-900">${formatINR(p.sp * sold)}</td>
+              <td class="px-4 py-3 text-right font-bold text-teal-600">${m}%</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderWeeklyChart();
+      lucide.createIcons();
+    }
+
+    function renderWeeklyChart() {
+      const biz = getActiveBusiness();
+      const ctx = document.getElementById('weeklyBuySellChart');
+      if (!ctx || !biz) return;
+      if (weeklyChart) weeklyChart.destroy();
+      weeklyChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [
+            {
+              label: 'Buy (₹)',
+              data: biz.weeklyBuy,
+              backgroundColor: '#0d9488',
+              borderRadius: 5
+            },
+            {
+              label: 'Sell (₹)',
+              data: biz.weeklySell,
+              backgroundColor: '#f59e0b',
+              borderRadius: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${formatINR(c.raw)}` } }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f1f5f9' },
+              ticks: { callback: (v) => '₹' + (v >= 1000 ? (v / 1000) + 'k' : v), color: '#64748b' }
+            },
+            x: { grid: { display: false }, ticks: { color: '#64748b' } }
+          }
+        }
+      });
+    }
+
+    function openStockMovementModal() {
+      const biz = getActiveBusiness();
+      if (!biz || biz.products.length === 0) {
+        showToast('Add a product first in Pricing & Products.', 'info');
+        switchTab('pricing');
+        return;
+      }
+      const sel = document.getElementById('stock-move-product');
+      sel.innerHTML = biz.products.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (Stock: ${p.stock})</option>`).join('');
+      document.getElementById('stock-modal').classList.remove('hidden');
+    }
+
+    function closeStockMovementModal() {
+      document.getElementById('stock-modal').classList.add('hidden');
+    }
+
+    function saveStockMovement(e) {
+      e.preventDefault();
+      const biz = getActiveBusiness();
+      if (!biz) return;
+      const prodId = document.getElementById('stock-move-product').value;
+      const moveType = document.getElementById('stock-move-type').value;
+      const qty = parseInt(document.getElementById('stock-move-qty').value, 10);
+      const prod = biz.products.find(p => String(p.id) === String(prodId));
+      if (!prod || isNaN(qty) || qty <= 0) return;
+
+      const dayIdx = (new Date().getDay() + 6) % 7;
+      if (moveType === 'buy') {
+        prod.bought = (prod.bought || 0) + qty;
+        prod.stock = (prod.stock || 0) + qty;
+        const purchaseAmt = prod.cp * qty;
+        biz.weeklyPurchases += purchaseAmt;
+        biz.weeklyBuy[dayIdx] = (biz.weeklyBuy[dayIdx] || 0) + purchaseAmt;
+        showToast(`Logged purchase of ${qty} × ${prod.name}`);
+      } else {
+        const sellQty = Math.min(prod.stock || 0, qty);
+        if (sellQty <= 0) {
+          showToast('Insufficient stock to sell.', 'error');
+          return;
+        }
+        prod.sold = (prod.sold || 0) + sellQty;
+        prod.stock -= sellQty;
+        const saleAmt = prod.sp * sellQty;
+        const profitAmt = (prod.sp - prod.cp) * sellQty;
+        biz.todayRevenue += saleAmt;
+        biz.weeklySales += saleAmt;
+        biz.weeklyProfit += profitAmt;
+        biz.itemsSold += sellQty;
+        biz.weeklySell[dayIdx] = (biz.weeklySell[dayIdx] || 0) + saleAmt;
+        showToast(`Logged sale of ${sellQty} × ${prod.name}`);
+      }
+
+      closeStockMovementModal();
+      e.target.reset();
+      saveState();
+      renderAll();
+    }
+
+    // =====================================================
+    // TAB 4: PRICING & PRODUCTS
+    // =====================================================
+    function renderPricingTable() {
+      const biz = getActiveBusiness();
+      if (!biz) return;
+
+      const q = (document.getElementById('pricing-search')?.value || '').toLowerCase();
+      const filtered = biz.products.filter(p => p.name.toLowerCase().includes(q) || (p.sku || '').toLowerCase().includes(q));
+
+      const body = document.getElementById('pricing-table-body');
+      if (filtered.length === 0) {
+        body.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-xs text-slate-400">No products yet. Use the form on the right or "+ Add New Product" to add items and prices.</td></tr>`;
+      } else {
+        body.innerHTML = filtered.map(p => {
+          const margin = p.sp > 0 ? (((p.sp - p.cp) / p.sp) * 100).toFixed(1) : '0.0';
+          const lowStock = Number(p.stock) <= 10;
+          return `
+            <tr class="hover:bg-slate-50 transition-colors">
+              <td class="px-4 py-3 font-semibold text-slate-800">
+                <div class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0"><i data-lucide="box" class="w-3.5 h-3.5"></i></div>
+                  <span>${escapeHtml(p.name)}</span>
+                </div>
+              </td>
+              <td class="px-4 py-3 text-slate-500">${escapeHtml(p.category)}</td>
+              <td class="px-4 py-3 font-mono text-[11px] text-slate-400">${escapeHtml(p.sku || '-')}</td>
+              <td class="px-4 py-3 text-slate-600">${formatINR(p.cp)}</td>
+              <td class="px-4 py-3 font-bold text-slate-900">${formatINR(p.sp)}</td>
+              <td class="px-4 py-3"><span class="text-xs font-bold text-teal-700">${margin}%</span></td>
+              <td class="px-4 py-3">
+                <span class="text-xs font-semibold ${lowStock ? 'text-rose-600' : 'text-slate-700'}">${p.stock}</span>
+              </td>
+              <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+                <button onclick="openProductDrawer(${p.id})" class="px-2 py-1 text-[11px] font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg">Update Price</button>
+                <button onclick="deleteProduct(${p.id})" class="px-2 py-1 text-[11px] font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg">Delete</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function openProductDrawer(productId) {
+      const biz = getActiveBusiness();
+      const drawer = document.getElementById('product-drawer');
+      const tableWrap = document.getElementById('pricing-table-wrapper');
+      drawer.classList.remove('hidden');
+      tableWrap.classList.remove('xl:col-span-12');
+      tableWrap.classList.add('xl:col-span-8');
+
+      if (!productId || !biz) {
+        document.getElementById('drawer-title').textContent = 'Add New Product';
+        document.getElementById('prod-id').value = '';
+        document.getElementById('prod-name').value = '';
+        document.getElementById('prod-cp').value = '';
+        document.getElementById('prod-sp').value = '';
+        document.getElementById('prod-category').value = biz?.category && ['Grocery & Kirana', 'Electronics & Mobile', 'Clothing & Apparel', 'Pharmacy & Medical', 'Hardware & Building', 'Cafe & Food', 'General Store'].includes(biz.category) ? biz.category : 'General Store';
+        document.getElementById('prod-stock').value = '';
+        document.getElementById('prod-sku').value = '';
+        updateLiveMargin();
+        return;
+      }
+
+      const prod = biz.products.find(p => p.id === productId);
+      if (!prod) return;
+      document.getElementById('drawer-title').textContent = 'Edit Product & Price';
+      document.getElementById('prod-id').value = prod.id;
+      document.getElementById('prod-name').value = prod.name;
+      document.getElementById('prod-cp').value = prod.cp;
+      document.getElementById('prod-sp').value = prod.sp;
+      document.getElementById('prod-category').value = prod.category;
+      document.getElementById('prod-stock').value = prod.stock;
+      document.getElementById('prod-sku').value = prod.sku || '';
+      updateLiveMargin();
+    }
+
+    function closeProductDrawer() {
+      document.getElementById('product-drawer').classList.add('hidden');
+      const tableWrap = document.getElementById('pricing-table-wrapper');
+      tableWrap.classList.remove('xl:col-span-8');
+      tableWrap.classList.add('xl:col-span-12');
+    }
+
+    function updateLiveMargin() {
+      const cp = parseFloat(document.getElementById('prod-cp').value) || 0;
+      const sp = parseFloat(document.getElementById('prod-sp').value) || 0;
+      const m = sp > 0 ? (((sp - cp) / sp) * 100).toFixed(1) : '0.0';
+      document.getElementById('prod-live-margin').textContent = `${m}%`;
+    }
+
+    function saveProduct(e) {
+      e.preventDefault();
+      const biz = getActiveBusiness();
+      if (!biz) return;
+
+      const id = document.getElementById('prod-id').value;
+      const name = document.getElementById('prod-name').value.trim();
+      const cp = parseFloat(document.getElementById('prod-cp').value);
+      const sp = parseFloat(document.getElementById('prod-sp').value);
+      const category = document.getElementById('prod-category').value;
+      const stock = parseInt(document.getElementById('prod-stock').value, 10);
+      const sku = document.getElementById('prod-sku').value.trim() || ('SKU-' + String(Date.now()).slice(-4));
+
+      if (!name || isNaN(cp) || isNaN(sp) || isNaN(stock)) return;
+
+      if (id) {
+        const idx = biz.products.findIndex(p => String(p.id) === String(id));
+        if (idx > -1) {
+          biz.products[idx] = { ...biz.products[idx], name, cp, sp, category, stock, sku };
+          showToast(`Updated ${name}`);
+        }
+      } else {
+        biz.products.unshift({
+          id: Date.now(),
+          name,
+          cp,
+          sp,
+          category,
+          stock,
+          sku,
+          bought: stock,
+          sold: 0
+        });
+        biz.weeklyPurchases += cp * stock;
+        showToast(`Added ${name}`);
+      }
+
+      saveState();
+      openProductDrawer(null);
+      renderAll();
+    }
+
+    function deleteProduct(id) {
+      const biz = getActiveBusiness();
+      if (!biz) return;
+      biz.products = biz.products.filter(p => p.id !== id);
+      saveState();
+      renderAll();
+      showToast('Product removed', 'info');
+    }
+
+    // =====================================================
+    // TAB 5: AI SUGGESTIONS (100-POINT SYSTEM)
+    // =====================================================
+    function renderAIChatHistory() {
+      const biz = getActiveBusiness();
+      if (!biz) return;
+      const chat = document.getElementById('ai-chat-history');
+      if (!Array.isArray(biz.chatHistory) || biz.chatHistory.length === 0) {
+        biz.chatHistory = createEmptyBusiness(biz.id, biz.name, biz.category).chatHistory;
+      }
+      chat.innerHTML = biz.chatHistory.map(m => {
+        if (m.role === 'user') {
+          return `
+            <div class="flex justify-end animate-fade">
+              <div class="bg-violet-600 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm max-w-md shadow-xs">
+                ${escapeHtml(m.text)}
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex gap-3 max-w-2xl animate-fade">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </div>
+            <div class="bg-slate-100 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 text-sm leading-relaxed">
+              ${m.html}
+              ${typeof m.remaining === 'number' ? `<div class="text-[10px] font-semibold text-violet-600 mt-1.5">-1 AI Point deducted • ${m.remaining} remaining</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      chat.scrollTop = chat.scrollHeight;
+      lucide.createIcons();
+    }
+
+    function updateAIPointsUI() {
+      const biz = getActiveBusiness();
+      const points = biz ? Math.max(0, Math.min(100, Number(biz.aiPoints ?? 100))) : 100;
+
+      document.getElementById('header-ai-points').textContent = `${points}/100`;
+      document.getElementById('sidebar-ai-badge').textContent = points;
+      document.getElementById('ai-points-remaining').textContent = points;
+      document.getElementById('ai-ring-text').textContent = points;
+
+      const circumference = 2 * Math.PI * 26;
+      const offset = circumference - (points / 100) * circumference;
+      const circle = document.getElementById('ai-ring-circle');
+      circle.style.strokeDashoffset = offset;
+
+      const zeroAlert = document.getElementById('ai-zero-alert');
+      const input = document.getElementById('ai-input');
+      const sendBtn = document.getElementById('ai-send-btn');
+      const chips = document.querySelectorAll('.ai-chip');
+
+      if (points <= 0) {
+        zeroAlert.classList.remove('hidden');
+        input.disabled = true;
+        sendBtn.disabled = true;
+        chips.forEach(btn => {
+          btn.disabled = true;
+          btn.classList.add('opacity-50', 'cursor-not-allowed');
+        });
+      } else {
+        zeroAlert.classList.add('hidden');
+        input.disabled = false;
+        sendBtn.disabled = false;
+        chips.forEach(btn => {
+          btn.disabled = false;
+          btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        });
+      }
+    }
+
+    function generateContextualAIResponse(biz, question) {
+      const q = question.toLowerCase();
+      const totalUdhar = biz.udhar.reduce((acc, c) => acc + Number(c.amount || 0), 0);
+      const overdue = biz.udhar.filter(c => c.status === 'Overdue' && c.amount > 0);
+      const lowStock = biz.products.filter(p => Number(p.stock) <= 10);
+      const lowestMargin = biz.products.length > 0
+        ? [...biz.products].sort((a, b) => ((a.sp - a.cp) / (a.sp || 1)) - ((b.sp - b.cp) / (b.sp || 1)))[0]
+        : null;
+
+      if (q.includes('udhar') || q.includes('credit') || q.includes('pending')) {
+        if (overdue.length === 0 && totalUdhar === 0) {
+          return `For <strong>${escapeHtml(biz.name)}</strong> (${escapeHtml(biz.category)}), you currently have <strong>₹0</strong> pending Udhar. Set clear credit limits and due dates upfront to keep collections healthy as credit sales grow.`;
+        }
+        const names = overdue.map(c => `${escapeHtml(c.name)} (${formatINR(c.amount)})`).join(', ') || 'none marked overdue yet';
+        return `<strong>${escapeHtml(biz.name)}</strong> has <strong>${formatINR(totalUdhar)}</strong> in pending Udhar. Overdue accounts: <strong>${names}</strong>. Send timely reminders and offer partial settlement options to speed up cash recovery.`;
+      }
+
+      if (q.includes('restock') || q.includes('stock') || q.includes('inventory')) {
+        if (biz.products.length === 0) {
+          return `No products are listed yet for <strong>${escapeHtml(biz.name)}</strong> (${escapeHtml(biz.category)}). Add your core fast-moving items in <strong>Pricing & Products</strong> first so stock tracking can flag low inventory automatically.`;
+        }
+        if (lowStock.length > 0) {
+          return `Low stock items in <strong>${escapeHtml(biz.name)}</strong>: <strong>${lowStock.map(p => `${escapeHtml(p.name)} (${p.stock} left)`).join(', ')}</strong>. Restock these ahead of peak demand so you do not lose repeat buyers.`;
+        }
+        return `Your tracked items in <strong>${escapeHtml(biz.name)}</strong> are above the 10-unit low-stock mark. Focus on items with the highest sell-through in your weekly buy vs. sell ledger.`;
+      }
+
+      if (q.includes('price') || q.includes('pricing') || q.includes('margin')) {
+        if (!lowestMargin) {
+          return `Add cost price and selling price for your <strong>${escapeHtml(biz.category)}</strong> items in <strong>Pricing & Products</strong> to calculate exact profit margins and spot low-margin products.`;
+        }
+        const m = lowestMargin.sp > 0 ? (((lowestMargin.sp - lowestMargin.cp) / lowestMargin.sp) * 100).toFixed(1) : '0.0';
+        return `In <strong>${escapeHtml(biz.name)}</strong>, <strong>${escapeHtml(lowestMargin.name)}</strong> currently has a <strong>${m}%</strong> margin. Review its cost price vs. selling price or pair it with higher-margin add-ons to lift overall profitability.`;
+      }
+
+      return `Growth summary for <strong>${escapeHtml(biz.name)}</strong> (<em>${escapeHtml(biz.category)}</em>): Today's revenue is <strong>${formatINR(biz.todayRevenue)}</strong>, pending Udhar is <strong>${formatINR(totalUdhar)}</strong>, and weekly sales are <strong>${formatINR(biz.weeklySales)}</strong>. Track weekly buy vs. sell numbers and collect overdue credit to strengthen cash flow.`;
+    }
+
+    function askAI(question) {
+      const biz = getActiveBusiness();
+      if (!biz) {
+        openBusinessModal('create', true);
+        return;
+      }
+      if (biz.aiPoints <= 0) {
+        showToast('0 AI Points remaining for this business.', 'error');
+        updateAIPointsUI();
+        return;
+      }
+
+      biz.aiPoints = Math.max(0, Number(biz.aiPoints) - 1);
+      const answerHtml = generateContextualAIResponse(biz, question);
+
+      biz.chatHistory.push({ role: 'user', text: question });
+      biz.chatHistory.push({ role: 'ai', html: answerHtml, remaining: biz.aiPoints });
+
+      saveState();
+      updateAIPointsUI();
+      renderAIChatHistory();
+    }
+
+    function handleAIChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-input');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      askAI(q);
+    }
+
+    // =====================================================
+    // INITIALIZE APP
+    // =====================================================
+    function renderAll() {
+      renderStoreSwitcher();
+      renderHome();
+      renderUdharList();
+      renderWeekly();
+      renderPricingTable();
+      updateAIPointsUI();
+      renderAIChatHistory();
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      const biz = getActiveBusiness();
+      renderAll();
+      if (!biz) {
+        openBusinessModal('create', true);
+      }
+    });
+  </script>
+</body>
+</html>
